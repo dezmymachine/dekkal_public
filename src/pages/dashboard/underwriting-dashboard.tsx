@@ -137,6 +137,10 @@ function impactClass(impact: string) {
   return "bg-emerald-100 text-emerald-800";
 }
 
+function scoreDegrees(score: number) {
+  return Math.max(0, Math.min(100, score)) * 3.6;
+}
+
 function MapClickHandler({ onPick }: { onPick: (lat: number, lon: number) => void }) {
   useMapEvents({
     click(event) {
@@ -405,10 +409,34 @@ export function UnderwritingDashboardPage() {
             <>
               <section className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
                 <div className="grid items-center justify-items-center gap-5 sm:grid-cols-[auto_1fr] sm:justify-items-start">
-                  <div className="grid h-32 w-32 place-items-center rounded-full" style={{ background: `conic-gradient(${riskColors[result.risk_level]} ${result.score * 3.6}deg, #e5e7eb 0deg)` }}>
-                    <div className="flex h-24 w-24 items-baseline justify-center rounded-full bg-white"><strong className="text-4xl font-light text-ink">{result.score}</strong><span className="text-sm text-slate-500">/100</span></div>
+                  <div
+                    aria-label={`Flood risk score ${result.score} out of 100`}
+                    className="relative grid h-36 w-36 shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgba(15,23,42,0.04)]"
+                    style={{ background: `conic-gradient(${riskColors[result.risk_level]} ${scoreDegrees(result.score)}deg, #e8ebf0 0deg)` }}
+                  >
+                    <div className="absolute inset-4 grid place-items-center rounded-full bg-white shadow-[inset_0_1px_8px_rgba(15,23,42,0.08)]">
+                      <div className="grid justify-items-center gap-1 text-center leading-none">
+                        <strong className="text-4xl font-medium tabular-nums text-ink">{result.score}</strong>
+                        <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">out of 100</span>
+                      </div>
+                    </div>
+                    <span className="sr-only">{result.risk_level}</span>
                   </div>
-                  <div className="min-w-0 text-center sm:text-left"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${riskPillClass(result.risk_level)}`}>{result.risk_level}</span><h3 className="mt-3 text-2xl font-light leading-tight text-ink sm:text-3xl">{result.decision_support.label}</h3><p className="mt-2 break-words text-slate-600">{result.location.address_normalized}</p></div>
+                  <div className="min-w-0 text-center sm:text-left">
+                    <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${riskPillClass(result.risk_level)}`}>{result.risk_level}</span>
+                    <h3 className="mt-3 text-2xl font-light leading-tight text-ink sm:text-3xl">{result.decision_support.label}</h3>
+                    <p className="mt-2 break-words text-sm leading-6 text-slate-600 sm:text-base">{result.location.address_normalized}</p>
+                    <div className="mt-4 grid grid-cols-2 gap-3 text-left">
+                      <div className="rounded-2xl bg-slate-50 px-3 py-2">
+                        <span className="block text-xs uppercase tracking-[0.16em] text-slate-400">Confidence</span>
+                        <strong className="mt-1 block text-sm font-medium text-ink">{formatPercent(result.confidence)}</strong>
+                      </div>
+                      <div className="rounded-2xl bg-slate-50 px-3 py-2">
+                        <span className="block text-xs uppercase tracking-[0.16em] text-slate-400">Model</span>
+                        <strong className="mt-1 block truncate text-sm font-medium text-ink">{result.meta.model_version}</strong>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </section>
               <section className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
